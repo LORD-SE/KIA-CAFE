@@ -36,7 +36,11 @@ export function SectionWrapper({
     <section
       id={id}
       aria-label={ariaLabel}
-      className={cn('kia-section relative scroll-mt-24', SURFACE_CLASSES[surface], className)}
+      className={cn(
+        'kia-section relative flex min-h-[100svh] flex-col justify-center scroll-mt-24',
+        SURFACE_CLASSES[surface],
+        className,
+      )}
     >
       {disableReveal ? (
         <div className={cn('kia-container', containerClassName)}>{children}</div>

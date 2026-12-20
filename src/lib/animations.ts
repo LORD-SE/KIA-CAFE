@@ -1,11 +1,12 @@
 import gsap from 'gsap';
+import { Observer } from 'gsap/Observer';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type Lenis from 'lenis';
 import type { Variants } from 'motion/react';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(Observer, ScrollTrigger);
 
-export { gsap, ScrollTrigger };
+export { gsap, Observer, ScrollTrigger };
 
 /**
  * Shared Motion easing curve tuned for calm, editorial hospitality transitions.

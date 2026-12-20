@@ -1,63 +1,96 @@
-import { lazy, Suspense } from 'react';
 import { MotionConfig } from 'motion/react';
-import { Footer, Navbar } from '@/components';
-import { useLenis } from '@/hooks';
-import { Hero } from '@/sections/Hero';
+import {
+  Footer,
+  Navbar,
+  ScenePanel,
+  SceneProgressIndicator,
+  SceneScrollerProvider,
+  useSceneScroll,
+  type SceneDefinition,
+} from '@/components';
+import { SECTION_IDS } from '@/lib/constants';
+import {
+  AboutUs,
+  BusinessModel,
+  CafeExperience,
+  Contact,
+  FinancialProjections,
+  Hero,
+  InvestmentOpportunity,
+  Menu,
+  Opportunity,
+} from '@/sections';
 
-const OurStory = lazy(() =>
-  import('@/sections/OurStory').then((module) => ({ default: module.OurStory })),
-);
-const Opportunity = lazy(() =>
-  import('@/sections/Opportunity').then((module) => ({ default: module.Opportunity })),
-);
-const CafeExperience = lazy(() =>
-  import('@/sections/CafeExperience').then((module) => ({ default: module.CafeExperience })),
-);
-const Menu = lazy(() =>
-  import('@/sections/Menu').then((module) => ({ default: module.Menu })),
-);
-const BusinessModel = lazy(() =>
-  import('@/sections/BusinessModel').then((module) => ({ default: module.BusinessModel })),
-);
-const FinancialProjections = lazy(() =>
-  import('@/sections/FinancialProjections').then((module) => ({
-    default: module.FinancialProjections,
-  })),
-);
-const InvestmentOpportunity = lazy(() =>
-  import('@/sections/InvestmentOpportunity').then((module) => ({
-    default: module.InvestmentOpportunity,
-  })),
-);
-const Contact = lazy(() =>
-  import('@/sections/Contact').then((module) => ({ default: module.Contact })),
-);
+const SITE_SCENES: readonly SceneDefinition[] = [
+  { id: SECTION_IDS.hero, label: 'Hero', tone: 'light' },
+  { id: SECTION_IDS.aboutUs, label: 'About Us', tone: 'light' },
+  { id: SECTION_IDS.opportunity, label: 'Opportunity', tone: 'light' },
+  { id: SECTION_IDS.cafeExperience, label: 'Café Experience', tone: 'light' },
+  { id: SECTION_IDS.menu, label: 'Menu', tone: 'light' },
+  { id: SECTION_IDS.businessModel, label: 'Business Model', tone: 'light' },
+  { id: SECTION_IDS.financialProjections, label: 'Financial Projections', tone: 'dark' },
+  { id: SECTION_IDS.investmentOpportunity, label: 'Investment Opportunity', tone: 'light' },
+  { id: SECTION_IDS.contact, label: 'Contact', tone: 'light' },
+] as const;
 
-export function App() {
-  const { scrollTo } = useLenis();
+function SceneAppShell() {
+  const { activeIndex, isSceneMode, goToScene } = useSceneScroll();
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-warm-ivory text-espresso-brown">
-        <Navbar onNavigate={scrollTo} />
+    <div className="min-h-screen bg-warm-ivory text-espresso-brown">
+      <Navbar onNavigate={goToScene} scrolled={isSceneMode ? activeIndex > 0 : undefined} />
+      <SceneProgressIndicator />
 
-        <main>
+      <main className="relative">
+        <ScenePanel id={SECTION_IDS.hero}>
           <Hero />
+        </ScenePanel>
 
-          <Suspense fallback={<div className="min-h-[40vh] bg-warm-ivory" aria-hidden="true" />}>
-            <OurStory />
-            <Opportunity />
-            <CafeExperience />
-            <Menu />
-            <BusinessModel />
-            <FinancialProjections />
-            <InvestmentOpportunity />
+        <ScenePanel id={SECTION_IDS.aboutUs}>
+          <AboutUs />
+        </ScenePanel>
+
+        <ScenePanel id={SECTION_IDS.opportunity}>
+          <Opportunity />
+        </ScenePanel>
+
+        <ScenePanel id={SECTION_IDS.cafeExperience}>
+          <CafeExperience />
+        </ScenePanel>
+
+        <ScenePanel id={SECTION_IDS.menu}>
+          <Menu />
+        </ScenePanel>
+
+        <ScenePanel id={SECTION_IDS.businessModel}>
+          <BusinessModel />
+        </ScenePanel>
+
+        <ScenePanel id={SECTION_IDS.financialProjections}>
+          <FinancialProjections />
+        </ScenePanel>
+
+        <ScenePanel id={SECTION_IDS.investmentOpportunity}>
+          <InvestmentOpportunity />
+        </ScenePanel>
+
+        <ScenePanel id={SECTION_IDS.contact}>
+          <div className="flex h-full min-h-[100dvh] flex-col justify-between bg-warm-ivory">
             <Contact />
-          </Suspense>
-        </main>
+            <Footer onNavigate={goToScene} />
+          </div>
+        </ScenePanel>
+      </main>
+    </div>
+  );
+}
 
-        <Footer onNavigate={scrollTo} />
-      </div>
+export function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <SceneScrollerProvider scenes={SITE_SCENES}>
+        <SceneAppShell />
+      </SceneScrollerProvider>
     </MotionConfig>
   );
 }

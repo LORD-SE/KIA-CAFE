@@ -10,6 +10,7 @@ export const BRAND_COLORS = {
 export const SECTION_IDS = {
   hero: 'hero',
   ourStory: 'our-story',
+  aboutUs: 'about-us',
   opportunity: 'opportunity',
   cafeExperience: 'cafe-experience',
   menu: 'menu',
@@ -28,7 +29,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'About', href: `#${SECTION_IDS.ourStory}` },
+  { label: 'About', href: `#${SECTION_IDS.aboutUs}` },
   { label: 'Experience', href: `#${SECTION_IDS.cafeExperience}` },
   { label: 'Invest', href: `#${SECTION_IDS.investmentOpportunity}` },
   { label: 'Contact', href: `#${SECTION_IDS.contact}`, externalArrow: true },

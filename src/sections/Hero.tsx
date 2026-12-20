@@ -409,7 +409,7 @@ export function Hero() {
       ref={sectionRef}
       id={SECTION_IDS.hero}
       aria-label={BRAND_META.fullName}
-      className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#E5B682] md:min-h-screen"
+      className="relative flex h-[100dvh] min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#E5B682]"
     >
       {/* Sunlit plaster wall & window-mullion shadow layer */}
       <div
@@ -560,7 +560,7 @@ export function Hero() {
       {/* Camera-shake stage */}
       <div
         ref={stageRef}
-        className="relative flex min-h-[100svh] w-full flex-col items-center justify-center px-5 pt-24 pb-16 sm:px-8 md:min-h-screen md:px-12"
+        className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-center px-4 pt-20 pb-12 sm:px-8 sm:pt-24 sm:pb-16 md:px-12"
       >
         {/* Warm sunlit reflective studio floor horizon */}
         <div
@@ -576,7 +576,7 @@ export function Hero() {
           aria-hidden="true"
           className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-col items-center justify-center text-center"
         >
-          <p className="flex flex-col items-center font-display text-[clamp(2.6rem,11.2vw,4.5rem)] font-black leading-[0.94] tracking-[-0.045em] text-espresso-brown select-none sm:text-[clamp(3.9rem,9.8vw,6rem)] md:text-[clamp(4.8rem,8.15vw,8.5rem)] md:leading-[0.92] lg:text-[clamp(5.75rem,8.25vw,9.25rem)]">
+          <p className="flex flex-col items-center font-display text-[clamp(2rem,min(10vw,9.5dvh),4.5rem)] font-black leading-[0.94] tracking-[-0.045em] text-espresso-brown select-none sm:text-[clamp(3.6rem,min(9.6vw,12dvh),6rem)] md:text-[clamp(4.2rem,min(8.1vw,14dvh),8.5rem)] md:leading-[0.92] lg:text-[clamp(5.2rem,min(8.25vw,15dvh),9.25rem)]">
             <span
               ref={lineOneWrapRef}
               className="block whitespace-nowrap opacity-0 will-change-transform"
@@ -598,7 +598,7 @@ export function Hero() {
         {/* Act 3 Desktop / Widescreen: Razor-sharp editorial framing on left & right of kiosk */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-25 hidden items-center px-5 md:grid md:grid-cols-[1fr_min(40vw,60vh,590px)_1fr] md:px-8 lg:px-14"
+          className="pointer-events-none absolute inset-0 z-25 hidden items-center px-5 md:grid md:grid-cols-[1fr_min(40vw,60dvh,590px)_1fr] md:px-8 lg:px-14"
         >
           {/* Left lockup — crisp right-aligned inward tension toward the kiosk */}
           <div
@@ -635,20 +635,20 @@ export function Hero() {
         <div
           ref={brandMobileRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[19svh] z-25 flex flex-col items-center justify-center px-5 text-center opacity-0 will-change-transform sm:top-[16.5svh] md:hidden"
+          className="pointer-events-none absolute inset-x-0 top-[clamp(4.85rem,15.5dvh,10.5rem)] z-25 flex flex-col items-center justify-center px-5 text-center opacity-0 will-change-transform md:hidden"
         >
-          <span className="mb-1.5 font-display text-[0.85rem] font-black uppercase tracking-[0.32em] text-roasted-cocoa">
+          <span className="mb-1 font-display text-[clamp(0.72rem,min(2.8vw,1.6dvh),0.9rem)] font-black uppercase tracking-[0.32em] text-roasted-cocoa">
             The
           </span>
-          <span className="block font-display text-[clamp(2.25rem,10.5vw,3.9rem)] font-black leading-[0.9] tracking-[-0.048em] text-espresso-brown select-none">
+          <span className="block font-display text-[clamp(1.95rem,min(10.2vw,5.4dvh),3.85rem)] font-black leading-[0.9] tracking-[-0.048em] text-espresso-brown select-none">
             <span className="block whitespace-nowrap">Kids In</span>
             <span className="block whitespace-nowrap">Africa Café</span>
           </span>
         </div>
 
         {/* Centered Kiosk Anchor Stage */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[10svh] z-30 flex flex-col items-center justify-end md:bottom-[9.5vh]">
-          <div className="relative flex w-[min(82vw,370px)] flex-col items-center justify-end sm:w-[min(64vw,470px)] md:w-[min(40vw,60vh,590px)]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[clamp(2.5rem,9dvh,6rem)] z-30 flex flex-col items-center justify-end md:bottom-[9.5dvh]">
+          <div className="relative flex w-[min(78vw,46dvh,370px)] flex-col items-center justify-end sm:w-[min(62vw,52dvh,470px)] md:w-[min(40vw,60dvh,590px)]">
 
             {/* Subtle warm shockwave ripple along the floor on impact */}
             <div
@@ -661,7 +661,7 @@ export function Hero() {
             <div
               ref={puddleLayerRef}
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-[9%] left-[47%] z-10 w-[142%] -translate-x-1/2 opacity-0 [mask-image:linear-gradient(to_bottom,transparent_0%,black_28%,black_100%)]"
+              className="pointer-events-none absolute -bottom-[9%] left-[45.5%] z-10 w-[148%] -translate-x-1/2 opacity-0 [mask-image:linear-gradient(to_bottom,transparent_0%,black_28%,black_100%)]"
             >
               <img
                 src={puddleSettledLayer}
@@ -715,7 +715,7 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
             onClick={handleReplay}
-            className="absolute right-5 bottom-5 z-50 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-espresso-brown/20 bg-cream-white/75 px-3.5 py-2 font-body text-xs font-medium text-espresso-brown backdrop-blur-sm transition-colors hover:bg-sand-beige sm:right-8 sm:bottom-6"
+            className="absolute right-[max(1.25rem,env(safe-area-inset-right))] bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-espresso-brown/20 bg-cream-white/75 px-3.5 py-2 font-body text-xs font-medium text-espresso-brown backdrop-blur-sm transition-colors hover:bg-sand-beige sm:right-[max(2rem,env(safe-area-inset-right))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]"
             aria-label="Replay hero animation"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

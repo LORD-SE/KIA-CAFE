@@ -15,7 +15,7 @@
 
   /* Semantic typography stacks */
   --font-display: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
 
   /* Editorial spacing & radii */
   --radius-nav: 9999px;
@@ -37,7 +37,7 @@
 
   /* Font families */
   --font-display: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
 
   /* Typography scale */
   --text-hero: clamp(3rem, 8.5vw, 7.5rem);
@@ -60,6 +60,8 @@
     background-color: var(--kia-warm-ivory);
     color: var(--kia-espresso-brown);
     font-family: var(--font-body);
+    font-optical-sizing: auto;
+    font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -80,7 +82,8 @@
   h4 {
     font-family: var(--font-display);
     font-weight: 900;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     color: var(--kia-espresso-brown);
   }
 
@@ -103,24 +106,27 @@
   font-family: var(--font-display);
   font-size: var(--text-hero);
   font-weight: 900;
-  line-height: 0.94;
-  letter-spacing: -0.04em;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 @utility type-display {
   font-family: var(--font-display);
   font-size: var(--text-display);
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 @utility type-headline {
   font-family: var(--font-display);
   font-size: var(--text-headline);
   font-weight: 900;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 @utility type-title {

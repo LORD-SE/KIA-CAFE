@@ -13,7 +13,7 @@ export function Footer({ onNavigate }: FooterProps) {
             {BRAND_META.name}
           </p>
           <p className="mt-1 font-body text-sm text-roasted-cocoa">
-            {BRAND_META.fullName} — Project architecture foundation
+            {BRAND_META.fullName}. Project architecture foundation
           </p>
         </div>
 

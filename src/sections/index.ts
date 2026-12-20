@@ -1,5 +1,5 @@
 export { Hero } from './Hero';
-export { OurStory } from './OurStory';
+export { AboutUs } from './AboutUs';
 export { Opportunity } from './Opportunity';
 export { CafeExperience } from './CafeExperience';
 export { Menu } from './Menu';

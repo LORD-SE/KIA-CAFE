@@ -9,10 +9,13 @@ import { cn } from '@/lib/utils';
 
 export interface NavbarProps {
   onNavigate?: (href: string) => void;
+  /** Optional scene-mode override so the navbar shifts to Sand Beige once past Hero */
+  scrolled?: boolean;
 }
 
-export function Navbar({ onNavigate }: NavbarProps) {
-  const isScrolled = useScrolled(48);
+export function Navbar({ onNavigate, scrolled }: NavbarProps) {
+  const windowScrolled = useScrolled(48);
+  const isScrolled = scrolled ?? windowScrolled;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -28,13 +31,13 @@ export function Navbar({ onNavigate }: NavbarProps) {
       initial={{ opacity: 0, y: -14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 1.15, ease: EDITORIAL_EASE }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6 md:px-8 md:pt-6"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-[max(1rem,env(safe-area-inset-top))] md:px-8 md:pt-[max(1.25rem,env(safe-area-inset-top))]"
     >
       <div className="pointer-events-auto mx-auto max-w-[1520px]">
         <nav
           aria-label="Primary navigation"
           className={cn(
-            'flex items-center justify-between rounded-full border py-2 pl-4 pr-2.5 transition-all duration-500 ease-out md:py-2.5 md:pl-7 md:pr-3',
+            'flex items-center justify-between rounded-full border py-1.5 pl-3.5 pr-2 transition-all duration-500 ease-out sm:py-2 sm:pl-4 sm:pr-2.5 md:py-2.5 md:pl-7 md:pr-3',
             isScrolled
               ? 'border-espresso-brown/12 bg-sand-beige text-espresso-brown shadow-[0_12px_32px_-14px_rgba(59,33,24,0.28)]'
               : 'border-cream-white/50 bg-warm-ivory/25 text-espresso-brown backdrop-blur-[6px] shadow-[0_1px_0_0_rgba(255,249,239,0.35)_inset]',
