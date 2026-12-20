@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { RotateCcw } from 'lucide-react';
-import kiaKioskCutout from '@/assets/images/kia-kiosk-cutout.png';
-import puddleSettledLayer from '@/assets/images/puddle-settled-layer.png';
+import kiaKioskCutout from '@/assets/images/kia-kiosk-cutout.webp';
+import puddleSettledLayer from '@/assets/images/puddle-settled-layer.webp';
 import { HeroAtmosphereCanvas } from '@/components/HeroAtmosphereCanvas';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { createParallaxTween, gsap } from '@/lib/animations';
@@ -544,7 +544,7 @@ export function Hero() {
               height="941"
               filter="url(#kiaPlasterGrain)"
               opacity="0.032"
-              className="mix-blend-multiply"
+              className="hidden mix-blend-multiply sm:block"
             />
           </g>
         </svg>
@@ -560,7 +560,7 @@ export function Hero() {
       {/* Camera-shake stage */}
       <div
         ref={stageRef}
-        className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-center px-4 pt-20 pb-12 sm:px-8 sm:pt-24 sm:pb-16 md:px-12"
+        className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-center px-4 pt-[max(6.5rem,calc(env(safe-area-inset-top)_+_5.2rem))] pb-12 sm:px-8 sm:pt-[max(7.5rem,calc(env(safe-area-inset-top)_+_5.8rem))] sm:pb-16 md:px-12 md:pt-28"
       >
         {/* Warm sunlit reflective studio floor horizon */}
         <div
@@ -598,12 +598,12 @@ export function Hero() {
         {/* Act 3 Desktop / Widescreen: Razor-sharp editorial framing on left & right of kiosk */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-25 hidden items-center px-5 md:grid md:grid-cols-[1fr_min(40vw,60dvh,590px)_1fr] md:px-8 lg:px-14"
+          className="pointer-events-none absolute inset-0 z-25 hidden items-center px-5 pt-20 md:grid md:grid-cols-[1fr_min(40vw,60dvh,590px)_1fr] md:px-8 lg:px-14"
         >
           {/* Left lockup — crisp right-aligned inward tension toward the kiosk */}
           <div
             ref={brandLeftRef}
-            className="-mt-[10vh] flex flex-col items-end pr-4 text-right opacity-0 will-change-transform lg:pr-12"
+            className="-mt-[2vh] flex flex-col items-end pr-4 text-right opacity-0 will-change-transform lg:pr-12"
           >
             <span className="font-display text-[clamp(2.2rem,4.7vw,5.4rem)] font-black leading-[0.88] tracking-[-0.05em] text-espresso-brown select-none">
               <span className="mb-1.5 block text-[0.34em] font-black uppercase tracking-[0.26em] text-roasted-cocoa">
@@ -619,7 +619,7 @@ export function Hero() {
           {/* Right lockup — crisp left-aligned outward momentum from the kiosk */}
           <div
             ref={brandRightRef}
-            className="-mt-[10vh] flex flex-col items-start pl-4 text-left opacity-0 will-change-transform lg:pl-12"
+            className="-mt-[2vh] flex flex-col items-start pl-4 text-left opacity-0 will-change-transform lg:pl-12"
           >
             <span className="font-display text-[clamp(2.2rem,4.7vw,5.4rem)] font-black leading-[0.88] tracking-[-0.05em] text-espresso-brown select-none">
               <span className="mb-1.5 block text-[0.34em] font-black uppercase tracking-[0.26em] text-roasted-cocoa">
@@ -635,7 +635,7 @@ export function Hero() {
         <div
           ref={brandMobileRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[clamp(4.85rem,15.5dvh,10.5rem)] z-25 flex flex-col items-center justify-center px-5 text-center opacity-0 will-change-transform md:hidden"
+          className="pointer-events-none absolute inset-x-0 top-[max(clamp(6.5rem,17.5dvh,10.5rem),calc(env(safe-area-inset-top)_+_5.4rem))] z-25 flex flex-col items-center justify-center px-5 text-center opacity-0 will-change-transform md:hidden"
         >
           <span className="mb-1 font-display text-[clamp(0.72rem,min(2.8vw,1.6dvh),0.9rem)] font-black uppercase tracking-[0.32em] text-roasted-cocoa">
             The
@@ -666,6 +666,7 @@ export function Hero() {
               <img
                 src={puddleSettledLayer}
                 alt=""
+                decoding="async"
                 className="block h-auto w-full object-contain select-none"
                 draggable={false}
               />
@@ -687,6 +688,7 @@ export function Hero() {
               <img
                 src={kiaKioskCutout}
                 alt=""
+                decoding="async"
                 className="block h-auto w-full object-contain select-none [filter:sepia(0.18)_saturate(1.06)_brightness(1.02)]"
                 draggable={false}
               />
@@ -697,6 +699,8 @@ export function Hero() {
               <img
                 src={kiaKioskCutout}
                 alt="The Kids in Africa Café kiosk"
+                decoding="async"
+                fetchPriority="high"
                 className="block h-auto w-full object-contain select-none [filter:brightness(1.02)_contrast(0.98)_saturate(1.04)_sepia(0.08)_drop-shadow(0_16px_26px_rgba(52,20,6,0.22))_drop-shadow(-14px_10px_22px_rgba(94,46,18,0.16))]"
                 draggable={false}
               />

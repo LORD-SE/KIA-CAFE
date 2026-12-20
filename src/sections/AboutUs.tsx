@@ -1,17 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import aboutPourDesktopBase from '@/assets/images/about-pour-desktop-v2.jpg';
-import kettleDesktop from '@/assets/images/kettle-desktop-clean.png';
-import waterDesktop from '@/assets/images/water-desktop-clean.png';
-import aboutPourMobileBase from '@/assets/images/about-pour-mobile-v2.jpg';
-import kettleMobile from '@/assets/images/kettle-mobile.png';
-import waterMobile from '@/assets/images/water-mobile-clean.png';
+import aboutPourDesktopBase from '@/assets/images/about-pour-desktop-v2.webp';
+import kettleDesktop from '@/assets/images/kettle-desktop-clean.webp';
+import waterDesktop from '@/assets/images/water-desktop-clean.webp';
+import aboutPourMobileBase from '@/assets/images/about-pour-mobile-v2.webp';
+import kettleMobile from '@/assets/images/kettle-mobile.webp';
+import waterMobile from '@/assets/images/water-mobile-clean.webp';
 import {
   DESKTOP_POUR_CONFIG,
   MOBILE_POUR_CONFIG,
   PourFluidCanvas,
 } from '@/components/PourFluidCanvas';
 import { useSceneState } from '@/components/SceneScroller';
+import { useIsLandscape } from '@/hooks/useIsLandscape';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { EDITORIAL_EASE, gsap } from '@/lib/animations';
 import { SECTION_IDS } from '@/lib/constants';
@@ -49,10 +50,10 @@ export function AboutUs() {
   const sunbeamParallaxRef = useRef<HTMLDivElement | null>(null);
   const headlineParallaxRef = useRef<HTMLDivElement | null>(null);
   const bodyParallaxRef = useRef<HTMLDivElement | null>(null);
-  const quoteParallaxRef = useRef<HTMLDivElement | null>(null);
   const mobileBgParallaxRef = useRef<HTMLDivElement | null>(null);
 
   const reducedMotion = useReducedMotion();
+  const isLandscape = useIsLandscape();
   const { isSceneMode, isActive } = useSceneState(SECTION_IDS.aboutUs);
 
   // Smooth interactive 60fps pointer & touch parallax across room, light beam, and editorial planes
@@ -78,7 +79,6 @@ export function AboutUs() {
       makeLayer(sunbeamParallaxRef.current, 18, 10, 1.35),
       makeLayer(headlineParallaxRef.current, 14, 8, 0.78),
       makeLayer(bodyParallaxRef.current, 8, 4.5, 0.86),
-      makeLayer(quoteParallaxRef.current, 10, 6, 0.82),
     ].filter((item): item is NonNullable<typeof item> => item !== null);
 
     const apply = (nx: number, ny: number) => {
@@ -140,43 +140,19 @@ export function AboutUs() {
       ? {}
       : isSceneMode
         ? {
-            initial: { opacity: 0, y: yOffset, filter: 'blur(5px)' },
-            animate: isActive
-              ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-              : { opacity: 0, y: yOffset, filter: 'blur(5px)' },
+            initial: { opacity: 0, y: yOffset },
+            animate: isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: yOffset },
             transition: {
-              duration: isActive ? 0.72 : 0.18,
+              duration: isActive ? 0.68 : 0.18,
               delay: isActive ? delay : 0,
               ease: EDITORIAL_EASE,
             },
           }
         : {
-            initial: { opacity: 0, y: yOffset, filter: 'blur(5px)' },
-            whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
+            initial: { opacity: 0, y: yOffset },
+            whileInView: { opacity: 1, y: 0 },
             viewport: { once: true, amount: 0.2 },
-            transition: { duration: 0.68, delay, ease: EDITORIAL_EASE },
-          };
-
-  const animateQuoteWipe = (delay: number) =>
-    reducedMotion
-      ? {}
-      : isSceneMode
-        ? {
-            initial: { opacity: 0, x: -16, clipPath: 'inset(0% 100% 0% 0%)', filter: 'blur(3px)' },
-            animate: isActive
-              ? { opacity: 1, x: 0, clipPath: 'inset(0% 0% 0% 0%)', filter: 'blur(0px)' }
-              : { opacity: 0, x: -16, clipPath: 'inset(0% 100% 0% 0%)', filter: 'blur(3px)' },
-            transition: {
-              duration: isActive ? 0.9 : 0.2,
-              delay: isActive ? delay : 0,
-              ease: EDITORIAL_EASE,
-            },
-          }
-        : {
-            initial: { opacity: 0, x: -16, clipPath: 'inset(0% 100% 0% 0%)', filter: 'blur(3px)' },
-            whileInView: { opacity: 1, x: 0, clipPath: 'inset(0% 0% 0% 0%)', filter: 'blur(0px)' },
-            viewport: { once: true, amount: 0.2 },
-            transition: { duration: 0.85, delay, ease: EDITORIAL_EASE },
+            transition: { duration: 0.65, delay, ease: EDITORIAL_EASE },
           };
 
   return (
@@ -189,7 +165,8 @@ export function AboutUs() {
       {/* ===================================================================== */}
       {/*  LANDSCAPE STAGE — sunlit pour-over editorial layout                  */}
       {/* ===================================================================== */}
-      <div className="relative h-full w-full overflow-hidden hidden landscape:block">
+      {isLandscape && (
+      <div className="relative h-full w-full overflow-hidden">
         {/* Shared room frame so base plate, water stream, fluid canvas & kettle stay pixel-locked */}
         <div
           ref={bgParallaxRef}
@@ -211,6 +188,7 @@ export function AboutUs() {
             <img
               src={aboutPourDesktopBase}
               alt="Sunlit pour-over coffee dripper resting on a glass server beside a terracotta vase and roasted coffee beans"
+              decoding="async"
               className="block h-full w-full object-cover object-center select-none [filter:contrast(1.04)_saturate(1.08)]"
               draggable={false}
             />
@@ -242,32 +220,14 @@ export function AboutUs() {
               initial={
                 reducedMotion
                   ? undefined
-                  : {
-                      x: '22%',
-                      y: '-11%',
-                      rotate: -17,
-                      opacity: 0,
-                      filter: 'drop-shadow(-18px 26px 26px rgba(68,30,12,0.26))',
-                    }
+                  : { x: '22%', y: '-11%', rotate: -17, opacity: 0 }
               }
               animate={
                 reducedMotion
                   ? undefined
                   : isActive
-                    ? {
-                        x: '0%',
-                        y: '0%',
-                        rotate: 0,
-                        opacity: 1,
-                        filter: 'drop-shadow(0px 0px 0px rgba(68,30,12,0))',
-                      }
-                    : {
-                        x: '22%',
-                        y: '-11%',
-                        rotate: -17,
-                        opacity: 0,
-                        filter: 'drop-shadow(-18px 26px 26px rgba(68,30,12,0.26))',
-                      }
+                    ? { x: '0%', y: '0%', rotate: 0, opacity: 1 }
+                    : { x: '22%', y: '-11%', rotate: -17, opacity: 0 }
               }
               transition={{
                 duration: isActive ? 0.88 : 0.22,
@@ -278,17 +238,13 @@ export function AboutUs() {
                   delay: isActive ? 0.08 : 0,
                   ease: 'easeOut',
                 },
-                filter: {
-                  duration: isActive ? 0.95 : 0.2,
-                  delay: isActive ? 0.12 : 0,
-                  ease: KETTLE_EASE,
-                },
               }}
               className="pointer-events-none absolute inset-0 will-change-transform"
             >
               <motion.img
                 src={kettleDesktop}
                 alt="Brushed bronze gooseneck kettle pouring hot water"
+                decoding="async"
                 style={{ transformOrigin: '96% 18%' }}
                 animate={
                   reducedMotion || !isActive
@@ -374,7 +330,7 @@ export function AboutUs() {
         )}
 
         {/* Act 4: Kinetic editorial typography choreography */}
-        <div className="relative z-20 flex h-full w-[48%] max-w-[620px] flex-col justify-center pl-[clamp(1.25rem,6.5vw,6.5rem)] pt-[clamp(3.6rem,9.5dvh,6.2rem)] pb-[clamp(1rem,3dvh,2rem)]">
+        <div className="relative z-20 flex h-full w-[48%] max-w-[620px] flex-col justify-center pl-[clamp(1.25rem,6.5vw,6.5rem)] pt-[clamp(7.2rem,17dvh,10.5rem)] pb-[clamp(1.5rem,4.5dvh,3rem)]">
           <div ref={headlineParallaxRef} className="w-full will-change-transform">
             <h2
               id="about-us-heading"
@@ -427,39 +383,15 @@ export function AboutUs() {
               ))}
             </p>
           </div>
-
-          <div ref={quoteParallaxRef} className="w-full will-change-transform">
-            <blockquote className="relative mt-[clamp(0.55rem,2.5dvh,2.15rem)] max-w-[30rem] pl-3.5 font-body text-[clamp(0.69rem,min(1.1vw,2dvh),1.04rem)] leading-[1.42] tracking-[-0.012em] text-[#3B2118] lg:pl-4">
-              <motion.span
-                aria-hidden="true"
-                {...(reducedMotion
-                  ? {}
-                  : {
-                      initial: { scaleY: 0 },
-                      animate: isActive ? { scaleY: 1 } : { scaleY: 0 },
-                      transition: {
-                        duration: isActive ? 0.8 : 0.2,
-                        delay: isActive ? 0.94 : 0,
-                        ease: EDITORIAL_EASE,
-                      },
-                    })}
-                className="absolute inset-y-0 left-0 w-[3.5px] origin-top rounded-full bg-[#B46640]"
-              />
-              <motion.span className="block" {...animateQuoteWipe(1.0)}>
-                <strong className="font-bold tracking-[-0.016em] text-[#2D160E]">
-                  KIA Café was born to offer a better breakfast experience,
-                </strong>{' '}
-                built on convenience, affordability, quality and a welcoming environment.
-              </motion.span>
-            </blockquote>
-          </div>
         </div>
       </div>
+      )}
 
       {/* ===================================================================== */}
       {/*  PORTRAIT STAGE — full-bleed 9:16 visual (phones & portrait tablets)  */}
       {/* ===================================================================== */}
-      <div className="relative h-full w-full overflow-hidden block landscape:hidden">
+      {!isLandscape && (
+      <div className="relative h-full w-full overflow-hidden">
         {/* Shared mobile room frame anchored cleanly to the sunlit wooden table */}
         <div
           ref={mobileBgParallaxRef}
@@ -481,6 +413,7 @@ export function AboutUs() {
             <img
               src={aboutPourMobileBase}
               alt="Sunlit pour-over coffee dripper resting on a glass server beside a terracotta vase and roasted coffee beans on a wooden table"
+              decoding="async"
               className="block h-full w-full object-cover object-bottom select-none [filter:contrast(1.05)_saturate(1.09)]"
               draggable={false}
             />
@@ -512,32 +445,14 @@ export function AboutUs() {
               initial={
                 reducedMotion
                   ? undefined
-                  : {
-                      x: '25%',
-                      y: '-12%',
-                      rotate: -18,
-                      opacity: 0,
-                      filter: 'drop-shadow(-14px 20px 22px rgba(68,30,12,0.26))',
-                    }
+                  : { x: '25%', y: '-12%', rotate: -18, opacity: 0 }
               }
               animate={
                 reducedMotion
                   ? undefined
                   : isActive
-                    ? {
-                        x: '0%',
-                        y: '0%',
-                        rotate: 0,
-                        opacity: 1,
-                        filter: 'drop-shadow(0px 0px 0px rgba(68,30,12,0))',
-                      }
-                    : {
-                        x: '25%',
-                        y: '-12%',
-                        rotate: -18,
-                        opacity: 0,
-                        filter: 'drop-shadow(-14px 20px 22px rgba(68,30,12,0.26))',
-                      }
+                    ? { x: '0%', y: '0%', rotate: 0, opacity: 1 }
+                    : { x: '25%', y: '-12%', rotate: -18, opacity: 0 }
               }
               transition={{
                 duration: isActive ? 0.88 : 0.22,
@@ -548,17 +463,13 @@ export function AboutUs() {
                   delay: isActive ? 0.08 : 0,
                   ease: 'easeOut',
                 },
-                filter: {
-                  duration: isActive ? 0.95 : 0.2,
-                  delay: isActive ? 0.12 : 0,
-                  ease: KETTLE_EASE,
-                },
               }}
               className="pointer-events-none absolute inset-0 will-change-transform"
             >
               <motion.img
                 src={kettleMobile}
                 alt="Brushed bronze gooseneck kettle pouring hot water"
+                decoding="async"
                 style={{ transformOrigin: '96% 24%' }}
                 animate={
                   reducedMotion || !isActive
@@ -634,7 +545,7 @@ export function AboutUs() {
         )}
 
         {/* Story copy floating serenely in the open sunlit plaster wall above the vase & left of the kettle */}
-        <div className="relative z-20 flex h-full w-full flex-col items-start justify-start px-5 pt-[clamp(4.4rem,10.5dvh,6.8rem)] sm:px-10 sm:pt-[clamp(5.6rem,11.5dvh,7.8rem)]">
+        <div className="relative z-20 flex h-full w-full flex-col items-start justify-start px-5 pt-[max(clamp(6.8rem,16dvh,10rem),calc(env(safe-area-inset-top)_+_5.6rem))] sm:px-10 sm:pt-[max(clamp(7.8rem,16.5dvh,11rem),calc(env(safe-area-inset-top)_+_6.2rem))]">
           <div className="max-w-[min(80vw,20.5rem)] sm:max-w-[30rem]">
             <h2 className="font-display text-[clamp(1.62rem,min(8.4vw,4.7dvh),3.55rem)] font-black leading-[0.92] tracking-[-0.048em] [font-feature-settings:'cv02','cv03','cv04','cv11']">
               <span className="block overflow-hidden pb-[0.07em]">
@@ -680,33 +591,10 @@ export function AboutUs() {
                 ))}
               </p>
             </div>
-
-            <blockquote className="relative mt-[clamp(0.4rem,1.3dvh,1.2rem)] max-w-[17.5rem] pl-3.5 font-body text-[clamp(0.7rem,min(3.15vw,1.76dvh),1rem)] leading-[1.33] tracking-[-0.012em] text-[#2D160E] sm:max-w-[26.5rem] sm:pl-4 sm:leading-[1.44]">
-              <motion.span
-                aria-hidden="true"
-                {...(reducedMotion
-                  ? {}
-                  : {
-                      initial: { scaleY: 0 },
-                      animate: isActive ? { scaleY: 1 } : { scaleY: 0 },
-                      transition: {
-                        duration: isActive ? 0.8 : 0.2,
-                        delay: isActive ? 0.94 : 0,
-                        ease: EDITORIAL_EASE,
-                      },
-                    })}
-                className="absolute inset-y-0 left-0 w-[3.5px] origin-top rounded-full bg-[#B46640]"
-              />
-              <motion.span className="block" {...animateQuoteWipe(1.0)}>
-                <strong className="font-bold tracking-[-0.016em] text-[#2D160E]">
-                  KIA Café was born to offer a better breakfast experience,
-                </strong>{' '}
-                built on convenience, affordability, quality and a welcoming environment.
-              </motion.span>
-            </blockquote>
           </div>
         </div>
       </div>
+      )}
     </section>
   );
 }

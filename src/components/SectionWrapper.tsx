@@ -37,7 +37,7 @@ export function SectionWrapper({
       id={id}
       aria-label={ariaLabel}
       className={cn(
-        'kia-section relative flex min-h-[100svh] flex-col justify-center scroll-mt-24',
+        'relative flex min-h-[100svh] flex-col justify-center scroll-mt-28 pt-[max(clamp(7rem,15dvh,10rem),calc(env(safe-area-inset-top)_+_5.6rem))] pb-[clamp(3.5rem,8dvh,6rem)] sm:pt-[max(clamp(8rem,16dvh,10.5rem),calc(env(safe-area-inset-top)_+_6.2rem))] lg:pt-[clamp(8.5rem,17dvh,11.5rem)]',
         SURFACE_CLASSES[surface],
         className,
       )}

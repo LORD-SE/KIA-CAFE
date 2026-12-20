@@ -553,7 +553,8 @@ export function ScenePanel({ id, className, children }: ScenePanelProps) {
       data-scene-active={isActive ? 'true' : 'false'}
       aria-hidden={!isActive ? true : undefined}
       className={cn(
-        'absolute inset-0 h-[100dvh] w-full overflow-hidden will-change-[transform,opacity]',
+        'absolute inset-0 h-[100dvh] w-full overflow-hidden',
+        isActive && 'will-change-[transform,opacity]',
         className,
       )}
     >

@@ -175,8 +175,8 @@ export interface PourFluidCanvasProps {
 }
 
 /**
- * 60fps photorealistic HTML5 Canvas fluid simulator for the gooseneck kettle pour:
- * undulating glass-like hot water column, helical caustic highlights, filter crater
+ * 60fps HTML5 Canvas fluid simulator for the gooseneck kettle pour:
+ * optical real water stream reveal, moving specular glints, filter crater
  * splash & micro-droplets, Rayleigh-Plateau coffee drip stream, falling beads,
  * concentric espresso meniscus ripples, and organic curling volumetric steam.
  */
@@ -231,7 +231,8 @@ export function PourFluidCanvas({
       const rect = canvas.getBoundingClientRect();
       cssW = Math.max(1, rect.width);
       cssH = Math.max(1, rect.height);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth < 1024 ? 1.5 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -247,7 +248,6 @@ export function PourFluidCanvas({
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    // Coordinate helpers (natural image px -> CSS px)
     const tx = (x: number) => offsetX + x * scale;
     const ty = (y: number) => offsetY + y * scale;
 
@@ -277,434 +277,196 @@ export function PourFluidCanvas({
     }));
 
     // Seed coffee beads plunging into the server
-    const beads: CoffeeBead[] = [
-      { t: 0.15, speed: 0.85, radius: 3.1 },
-      { t: 0.62, speed: 0.92, radius: 2.6 },
-    ];
+    const beads: CoffeeBead[] = Array.from({ length: 5 }, (_, i) => ({
+      t: i / 5,
+      speed: 0.92 + Math.random() * 0.35,
+      radius: 2.2 + Math.random() * 1.8,
+    }));
 
-    // Live micro-splash droplets popping out of the coffee filter crater
-    const splashDrops: SplashDrop[] = [];
-    let splashCooldown = 0;
+    // Seed crater splash micro-droplets
+    const drops: SplashDrop[] = Array.from({ length: 10 }, (_, i) => ({
+      x: 0,
+      y: 0,
+      vx: (Math.random() - 0.5) * 72,
+      vy: -32 - Math.random() * 58,
+      r: 1.1 + Math.random() * 1.7,
+      age: (i / 10) * 0.65,
+      life: 0.42 + Math.random() * 0.32,
+    }));
 
-    // Ripple ring phases inside the glass server
-    const rippleCount = 4;
-    const ripplePhases = Array.from({ length: rippleCount }, (_, i) => i / rippleCount);
+    const s = config.stream;
+    const d = config.drip;
+    const pl = config.pool;
 
-    let lastTime = performance.now();
+    let last = performance.now();
     let elapsed = 0;
 
     const frame = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-      lastTime = now;
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
       elapsed += dt;
 
       ctx.clearRect(0, 0, cssW, cssH);
 
-      const s = config.stream;
-      const segs = 38;
-      const pourAge = elapsed - pourDelaySec;
-      // Smooth gravity-accelerated water stream drop (0 -> 1 over 0.42s)
-      const rawDrop = pourDelaySec > 0 ? Math.max(0, Math.min(1, pourAge / 0.42)) : 1;
-      const waterHead = rawDrop * rawDrop * (3 - 2 * rawDrop);
-      const impactAlpha = pourDelaySec > 0 ? Math.max(0, Math.min(1, (pourAge - 0.34) / 0.45)) : 1;
-      const dripAlpha = pourDelaySec > 0 ? Math.max(0, Math.min(1, (pourAge - 0.45) / 0.5)) : 1;
+      const pourElapsed = Math.max(0, elapsed - pourDelaySec);
+      const pourHead = Math.min(1, pourElapsed / 0.28);
+      const headEased = 1 - Math.pow(1 - pourHead, 2);
+      const drawW = config.imageWidth * scale;
+      const drawH = config.imageHeight * scale;
 
-      // Helper returning displaced water-ribbon point & normal in image space
-      const sampleStream = (t: number) => {
-        const bx = cubicBezier(s.x0, s.cx1, s.cx2, s.x3, t);
-        const by = cubicBezier(s.y0, s.y1, s.y2, s.y3, t);
-        const dx = cubicTangent(s.x0, s.cx1, s.cx2, s.x3, t);
-        const dy = cubicTangent(s.y0, s.y1, s.y2, s.y3, t);
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len;
-        const ny = dx / len;
-
-        // Subtle fluid sway (pinned tightly at spout mouth t=0, grows gracefully downward)
-        const swayAmp = Math.sin(t * Math.PI) * 1.45 + t * 0.8;
-        const sway =
-          Math.sin(t * 11 - elapsed * 10.5) * 0.65 * swayAmp +
-          Math.sin(t * 21 - elapsed * 16.2 + 1.2) * 0.35 * swayAmp;
-
-        // Traveling thickness ripples (realistic liquid necking / pulsing)
-        const baseW = s.wStart + (s.wEnd - s.wStart) * Math.pow(t, 0.72);
-        const pulse =
-          1 +
-          0.095 * Math.sin(t * 14 - elapsed * 13.5) +
-          0.055 * Math.sin(t * 26 - elapsed * 20.4 + 2.1);
-        const halfW = (baseW * pulse) / 2;
-
-        return {
-          x: bx + nx * sway,
-          y: by + ny * sway,
-          nx,
-          ny,
-          halfW,
-        };
-      };
-
-      const pts = Array.from({ length: segs + 1 }, (_, i) => sampleStream(i / segs));
-      const activeSegs = Math.max(0, Math.round(segs * waterHead));
-
-      // ------------------------------------------------------------------
-      // 1. Volumetric curling hot steam wisps rising behind/around stream
-      // ------------------------------------------------------------------
-      if (impactAlpha > 0.01) {
-        for (const p of steamPuffs) {
-          p.age += dt;
-          if (p.age >= p.life) {
-            p.age -= p.life;
-            p.xOffset = (Math.random() - 0.5) * config.filter.steamSpreadX;
-            p.phase = Math.random() * Math.PI * 2;
-          }
-          const u = p.age / p.life;
-          const fade = Math.sin(u * Math.PI) * Math.pow(1 - u, 0.45);
-          const curlX =
-            Math.sin(u * Math.PI * 2.2 * p.freq + p.phase + elapsed * 0.6) * (18 + 34 * u) +
-            p.driftX * u * u;
-          const imgX = config.filter.x + p.xOffset + curlX;
-          const imgY = config.filter.y - 10 - u * p.speedY * p.life * 0.85;
-          const r = (p.baseSize + p.grow * u) * scale;
-          const alpha = fade * p.maxAlpha * impactAlpha;
-
-          if (alpha > 0.004 && r > 1) {
-            const cx = tx(imgX);
-            const cy = ty(imgY);
-            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-            g.addColorStop(0, `rgba(255, 250, 242, ${alpha.toFixed(3)})`);
-            g.addColorStop(0.42, `rgba(252, 241, 226, ${(alpha * 0.55).toFixed(3)})`);
-            g.addColorStop(1, 'rgba(252, 241, 226, 0)');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.ellipse(cx, cy, r * 0.92, r * 1.18, Math.sin(u * 3 + p.phase) * 0.25, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-
-      // ------------------------------------------------------------------
-      // 1b. Optical real water pixels wiped in exact sync with falling head
-      // ------------------------------------------------------------------
+      // 1. Real RGBA water stream revealed from spout mouth down into filter
       const waterImg = waterImgRef.current;
-      if (waterImg && waterImg.complete && waterImg.naturalWidth > 0 && waterHead > 0.01) {
-        const drawW = config.imageWidth * scale;
-        const drawH = config.imageHeight * scale;
-        const clipTop = ty(s.y0 - 4);
-        const clipBottom = ty(s.y0 + (s.y3 - s.y0 + 18) * waterHead);
+      if (pourHead > 0.001 && waterImg) {
+        const yTop = ty(s.y0 - 4);
+        const yBot = ty(s.y0 + (s.y3 - s.y0 + 6) * headEased);
         ctx.save();
         ctx.beginPath();
-        ctx.rect(0, clipTop, cssW, Math.max(0, clipBottom - clipTop));
+        ctx.rect(0, yTop, cssW, Math.max(0, yBot - yTop));
         ctx.clip();
-        ctx.globalAlpha = Math.min(1, waterHead * 1.15);
         ctx.drawImage(waterImg, offsetX, offsetY, drawW, drawH);
         ctx.restore();
       }
 
-      // ------------------------------------------------------------------
-      // 2. Flowing translucent cylindrical hot water column
-      // ------------------------------------------------------------------
-      if (activeSegs >= 2) {
+      // 2. Flowing specular highlights gliding down the curved water column
+      if (pourHead > 0.05) {
         ctx.save();
-        ctx.beginPath();
-        for (let i = 0; i <= activeSegs; i++) {
-          const p = pts[i];
-          const lx = tx(p.x - p.nx * p.halfW);
-          const ly = ty(p.y - p.ny * p.halfW);
-          if (i === 0) ctx.moveTo(lx, ly);
-          else ctx.lineTo(lx, ly);
-        }
-        for (let i = activeSegs; i >= 0; i--) {
-          const p = pts[i];
-          ctx.lineTo(tx(p.x + p.nx * p.halfW), ty(p.y + p.ny * p.halfW));
-        }
-        ctx.closePath();
-
-        // Cylindrical refraction gradient across the stream
-        const topMid = pts[Math.floor(activeSegs * 0.35)];
-        const bodyGrad = ctx.createLinearGradient(
-          tx(topMid.x - topMid.nx * topMid.halfW),
-          ty(topMid.y - topMid.ny * topMid.halfW),
-          tx(topMid.x + topMid.nx * topMid.halfW),
-          ty(topMid.y + topMid.ny * topMid.halfW),
-        );
-        bodyGrad.addColorStop(0, 'rgba(255, 252, 246, 0.72)');
-        bodyGrad.addColorStop(0.24, 'rgba(232, 206, 178, 0.26)');
-        bodyGrad.addColorStop(0.55, 'rgba(255, 250, 240, 0.42)');
-        bodyGrad.addColorStop(0.84, 'rgba(176, 128, 86, 0.26)');
-        bodyGrad.addColorStop(1, 'rgba(96, 56, 30, 0.42)');
-        ctx.fillStyle = bodyGrad;
-        ctx.fill();
-
-        // Clip interior moving caustic streaks cleanly inside the water column
-        ctx.clip();
-
-        // 3 continuous helical glassy highlight ribbons racing downward
-        const ribbonConfigs = [
-          { lane: -0.46, amp: 0.14, freq: 11, speed: 12.5, width: 2.2, color: 'rgba(255,253,248,0.82)' },
-          { lane: 0.08, amp: 0.22, freq: 15, speed: 16.0, width: 2.8, color: 'rgba(255,248,236,0.68)' },
-          { lane: 0.56, amp: 0.1, freq: 13, speed: 10.8, width: 1.8, color: 'rgba(104,64,36,0.34)' },
-        ];
-        for (const rc of ribbonConfigs) {
-          ctx.beginPath();
-          for (let i = 0; i <= activeSegs; i++) {
-            const t = i / segs;
-            const p = pts[i];
-            const u = rc.lane + Math.sin(t * rc.freq - elapsed * rc.speed) * rc.amp;
-            const rx = tx(p.x + p.nx * p.halfW * u);
-            const ry = ty(p.y + p.ny * p.halfW * u);
-            if (i === 0) ctx.moveTo(rx, ry);
-            else ctx.lineTo(rx, ry);
-          }
-          ctx.strokeStyle = rc.color;
-          ctx.lineWidth = rc.width * scale;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        }
-
-        // Fast accelerating specular water glints racing downward (gravity speed-up)
-        for (const glint of glints) {
-          glint.t = (glint.t + dt * glint.speed * (0.65 + glint.t * 0.9)) % 1;
-          const t0 = Math.max(0, glint.t);
-          const t1 = Math.min(waterHead, glint.t + glint.len);
+        ctx.lineCap = 'round';
+        for (const gl of glints) {
+          gl.t = (gl.t + dt * gl.speed * (0.65 + gl.t * 1.1)) % 1;
+          if (gl.t > headEased) continue;
+          const t0 = gl.t;
+          const t1 = Math.min(headEased, gl.t + gl.len);
           if (t1 <= t0) continue;
-          const p0 = sampleStream(t0);
-          const p1 = sampleStream(t1);
-          const wobble = Math.sin(t0 * 18 - elapsed * 14) * 0.14;
-          const gAlpha = Math.sin(t0 * Math.PI) * glint.alpha;
+          const steps = 4;
+          const fade = Math.sin(t0 * Math.PI) * gl.alpha;
+          if (fade < 0.03) continue;
+
+          ctx.strokeStyle = `rgba(255, 250, 240, ${fade.toFixed(3)})`;
+          ctx.lineWidth = gl.w * scale;
           ctx.beginPath();
-          ctx.moveTo(tx(p0.x + p0.nx * p0.halfW * (glint.lane + wobble)), ty(p0.y + p0.ny * p0.halfW * (glint.lane + wobble)));
-          ctx.lineTo(tx(p1.x + p1.nx * p1.halfW * (glint.lane + wobble)), ty(p1.y + p1.ny * p1.halfW * (glint.lane + wobble)));
-          ctx.strokeStyle = `rgba(255, 253, 248, ${gAlpha.toFixed(3)})`;
-          ctx.lineWidth = glint.w * scale;
-          ctx.lineCap = 'round';
+          for (let k = 0; k <= steps; k++) {
+            const tt = t0 + (t1 - t0) * (k / steps);
+            const px = cubicBezier(s.x0, s.cx1, s.cx2, s.x3, tt);
+            const py = cubicBezier(s.y0, s.y1, s.y2, s.y3, tt);
+            const txv = cubicTangent(s.x0, s.cx1, s.cx2, s.x3, tt);
+            const tyv = cubicTangent(s.y0, s.y1, s.y2, s.y3, tt);
+            const len = Math.hypot(txv, tyv) || 1;
+            const nx = -tyv / len;
+            const ny = txv / len;
+            const w = s.wStart + (s.wEnd - s.wStart) * tt;
+            const off = gl.lane * w * 0.42;
+            const sx = tx(px + nx * off);
+            const sy = ty(py + ny * off);
+            if (k === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
           ctx.stroke();
         }
-
         ctx.restore();
-
-        // Razor-sharp sunlit edge sheen & subtle warm shadow contour on outer water walls
-        ctx.beginPath();
-        for (let i = 0; i <= activeSegs; i++) {
-          const p = pts[i];
-          const lx = tx(p.x - p.nx * p.halfW);
-          const ly = ty(p.y - p.ny * p.halfW);
-          if (i === 0) ctx.moveTo(lx, ly);
-          else ctx.lineTo(lx, ly);
-        }
-        ctx.strokeStyle = 'rgba(255, 252, 245, 0.78)';
-        ctx.lineWidth = 1.45 * scale;
-        ctx.stroke();
-
-        ctx.beginPath();
-        for (let i = 0; i <= activeSegs; i++) {
-          const p = pts[i];
-          const rx = tx(p.x + p.nx * p.halfW);
-          const ry = ty(p.y + p.ny * p.halfW);
-          if (i === 0) ctx.moveTo(rx, ry);
-          else ctx.lineTo(rx, ry);
-        }
-        ctx.strokeStyle = 'rgba(104, 62, 32, 0.36)';
-        ctx.lineWidth = 1.2 * scale;
-        ctx.stroke();
       }
 
-      // ------------------------------------------------------------------
-      // 3. Filter crater splash glow, foam ring & micro-droplets
-      // ------------------------------------------------------------------
-      if (impactAlpha > 0.01) {
+      // 3. Filter crater splash glow & micro-droplets once water hits the grounds
+      if (pourHead >= 0.96) {
         const fx = tx(config.filter.x);
         const fy = ty(config.filter.y);
-        const craterPulse = 0.5 + 0.5 * Math.sin(elapsed * 9.2);
-        const bloomGrad = ctx.createRadialGradient(fx, fy, 0, fx, fy, 28 * scale);
-        bloomGrad.addColorStop(0, `rgba(255, 250, 240, ${((0.55 + craterPulse * 0.2) * impactAlpha).toFixed(3)})`);
-        bloomGrad.addColorStop(0.5, `rgba(238, 198, 148, ${((0.28 + craterPulse * 0.1) * impactAlpha).toFixed(3)})`);
-        bloomGrad.addColorStop(1, 'rgba(238, 198, 148, 0)');
-        ctx.fillStyle = bloomGrad;
+        const pulse = 0.5 + 0.5 * Math.sin(elapsed * 7.5);
+        const cr = (16 + pulse * 5) * scale;
+        const cg = ctx.createRadialGradient(fx, fy, 1, fx, fy, cr);
+        cg.addColorStop(0, 'rgba(255, 246, 224, 0.36)');
+        cg.addColorStop(1, 'rgba(255, 246, 224, 0)');
+        ctx.fillStyle = cg;
         ctx.beginPath();
-        ctx.ellipse(fx, fy, 28 * scale, 7.5 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(fx, fy, cr * 1.3, cr * 0.55, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Expanding tiny agitation ring inside the blooming filter bed
-        for (let rIdx = 0; rIdx < 2; rIdx++) {
-          const phase = (elapsed * 1.15 + rIdx * 0.5) % 1;
-          ctx.strokeStyle = `rgba(255, 245, 228, ${((1 - phase) * 0.55 * impactAlpha).toFixed(3)})`;
-          ctx.lineWidth = 1.3 * scale;
-          ctx.beginPath();
-          ctx.ellipse(
-            fx,
-            fy + 1.5 * scale,
-            (9 + phase * 32) * scale,
-            (2.2 + phase * 6.5) * scale,
-            0,
-            0,
-            Math.PI * 2,
-          );
-          ctx.stroke();
-        }
-
-        // Micro-droplet splash particles leaping subtly off the wet filter surface
-        splashCooldown -= dt;
-        if (splashCooldown <= 0 && splashDrops.length < 14) {
-          splashCooldown = 0.09 + Math.random() * 0.11;
-          const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.35;
-          const speed = 28 + Math.random() * 44;
-          splashDrops.push({
-            x: config.filter.x + (Math.random() - 0.5) * 10,
-            y: config.filter.y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 18,
-            r: 1.1 + Math.random() * 1.4,
-            age: 0,
-            life: 0.42 + Math.random() * 0.25,
-          });
-        }
-
-        for (let i = splashDrops.length - 1; i >= 0; i--) {
-          const d = splashDrops[i];
-          d.age += dt;
-          if (d.age >= d.life) {
-            splashDrops.splice(i, 1);
-            continue;
+        for (const dr of drops) {
+          dr.age += dt;
+          if (dr.age >= dr.life) {
+            dr.age = 0;
+            dr.vx = (Math.random() - 0.5) * 76;
+            dr.vy = -34 - Math.random() * 54;
+            dr.life = 0.42 + Math.random() * 0.3;
           }
-          d.vy += 210 * dt;
-          d.x += d.vx * dt;
-          d.y += d.vy * dt;
-          const da = (1 - d.age / d.life) * 0.78 * impactAlpha;
-          ctx.fillStyle = `rgba(255, 248, 236, ${da.toFixed(3)})`;
+          const u = dr.age / dr.life;
+          const dx = dr.vx * dr.age;
+          const dy = dr.vy * dr.age + 120 * dr.age * dr.age;
+          if (dy > 8) continue;
+          ctx.fillStyle = `rgba(255, 244, 218, ${((1 - u) * 0.65).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(tx(d.x), ty(d.y), d.r * scale, 0, Math.PI * 2);
+          ctx.arc(tx(config.filter.x + dx), ty(config.filter.y + dy), dr.r * scale, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // ------------------------------------------------------------------
-      // 4. Glossy continuous coffee drip stream inside the glass server
-      // ------------------------------------------------------------------
-      if (dripAlpha > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = dripAlpha;
-        const dr = config.drip;
-        const dripSegs = 22;
-        const dripPts = Array.from({ length: dripSegs + 1 }, (_, i) => {
-          const t = i / dripSegs;
-          const y = dr.yStart + (dr.yEnd - dr.yStart) * t;
-          const wobble = Math.sin(t * 9 - elapsed * 14) * 0.9 * Math.sin(t * Math.PI);
-          const w =
-            (dr.wTop + (dr.wBot - dr.wTop) * t) *
-            (1 + 0.16 * Math.sin(t * 16 - elapsed * 15.5));
-          return { x: dr.x + wobble, y, halfW: w * 0.5 };
-        });
-
-        ctx.save();
+      // 4. Coffee drip stream glints & falling amber beads inside the glass server
+      const dripTop = ty(d.yStart);
+      const dripBot = ty(d.yEnd);
+      const dripX = tx(d.x);
+      ctx.save();
+      for (const b of beads) {
+        b.t = (b.t + dt * b.speed * (0.7 + b.t * 0.9)) % 1;
+        const by = dripTop + (dripBot - dripTop) * b.t;
+        const alpha = Math.sin(b.t * Math.PI) * 0.62;
+        const bw = (d.wTop + (d.wBot - d.wTop) * b.t) * 0.42 * scale;
+        ctx.fillStyle = `rgba(218, 128, 36, ${alpha.toFixed(3)})`;
         ctx.beginPath();
-        for (let i = 0; i <= dripSegs; i++) {
-          const p = dripPts[i];
-          const lx = tx(p.x - p.halfW);
-          const ly = ty(p.y);
-          if (i === 0) ctx.moveTo(lx, ly);
-          else ctx.lineTo(lx, ly);
-        }
-        for (let i = dripSegs; i >= 0; i--) {
-          const p = dripPts[i];
-          ctx.lineTo(tx(p.x + p.halfW), ty(p.y));
-        }
-        ctx.closePath();
-
-        const dripGrad = ctx.createLinearGradient(tx(dr.x - 5), 0, tx(dr.x + 5), 0);
-        dripGrad.addColorStop(0, 'rgba(62, 24, 6, 0.9)');
-        dripGrad.addColorStop(0.32, 'rgba(186, 98, 28, 0.95)');
-        dripGrad.addColorStop(0.55, 'rgba(242, 178, 92, 0.85)');
-        dripGrad.addColorStop(0.85, 'rgba(72, 28, 8, 0.92)');
-        dripGrad.addColorStop(1, 'rgba(38, 12, 3, 0.88)');
-        ctx.fillStyle = dripGrad;
+        ctx.ellipse(dripX, by, Math.max(1.2, bw), b.radius * scale, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
+      }
+      ctx.restore();
 
-        // Specular highlight streaking rapidly down the amber coffee column
-        for (let h = 0; h < 3; h++) {
-          const ht = (elapsed * 1.45 + h / 3) % 1;
-          const y0 = dr.yStart + (dr.yEnd - dr.yStart) * ht;
-          const y1 = Math.min(dr.yEnd, y0 + 24);
-          const ha = Math.sin(ht * Math.PI) * 0.9;
-          ctx.strokeStyle = `rgba(255, 224, 168, ${ha.toFixed(3)})`;
-          ctx.lineWidth = 1.6 * scale;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(tx(dr.x - 0.8), ty(y0));
-          ctx.lineTo(tx(dr.x - 0.8), ty(y1));
-          ctx.stroke();
-        }
+      // 5. Concentric espresso meniscus ripples in the glass server
+      const pX = tx(pl.x);
+      const pY = ty(pl.y);
+      for (let i = 0; i < 4; i++) {
+        const u = ((elapsed * 0.55 + i * 0.25) % 1);
+        const rx = (8 + pl.maxRx * u) * scale;
+        const ry = (1.5 + pl.maxRy * u) * scale;
+        const alpha = Math.sin(u * Math.PI) * (1 - u * 0.5) * 0.34;
+        ctx.strokeStyle = `rgba(255, 224, 174, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.8, (1.8 - u * 0.8) * scale);
+        ctx.beginPath();
+        ctx.ellipse(pX, pY, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
-        // Gravity-accelerating falling coffee beads along the stream
-        for (const bead of beads) {
-          bead.t = (bead.t + dt * bead.speed * (0.45 + bead.t * 1.35)) % 1;
-          const easeT = bead.t * bead.t;
-          const by = dr.yStart + (dr.yEnd - dr.yStart) * easeT;
-          const bAlpha = Math.sin(bead.t * Math.PI);
-          const br = bead.radius * (0.75 + 0.35 * (1 - bead.t)) * scale;
-          ctx.fillStyle = `rgba(232, 152, 68, ${(bAlpha * 0.72).toFixed(3)})`;
+      // 6. Volumetric curling steam wisps rising gently above the filter rim
+      for (const p of steamPuffs) {
+        p.age = (p.age + dt) % p.life;
+        const u = p.age / p.life;
+        const fade = Math.sin(u * Math.PI) * Math.pow(1 - u, 0.55);
+        const sx = tx(
+          config.filter.x +
+            p.xOffset +
+            Math.sin(u * Math.PI * 2 * p.freq + p.phase + elapsed * 0.35) * 20 +
+            p.driftX * u,
+        );
+        const sy = ty(config.filter.y - 18 - u * p.speedY * p.life * 0.85);
+        const r = (p.baseSize + p.grow * u) * scale;
+        const a = fade * p.maxAlpha;
+        if (a > 0.004 && r > 1) {
+          const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
+          g.addColorStop(0, `rgba(255, 250, 240, ${a.toFixed(3)})`);
+          g.addColorStop(0.5, `rgba(252, 236, 214, ${(a * 0.48).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(252, 236, 214, 0)');
+          ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.ellipse(tx(dr.x), ty(by), br * 0.82, br * 1.35, 0, 0, Math.PI * 2);
+          ctx.ellipse(sx, sy, r * 0.88, r * 1.22, 0.12, 0, Math.PI * 2);
           ctx.fill();
         }
-
-        // ------------------------------------------------------------------
-        // 5. Concentric liquid ripples & shimmering plunge crown on pool
-        // ------------------------------------------------------------------
-        const pl = config.pool;
-        const px = tx(pl.x);
-        const py = ty(pl.y);
-
-        // Soft warm golden plunge flare right where the drip enters the espresso
-        const plungePulse = 0.5 + 0.5 * Math.sin(elapsed * 11.4);
-        const plungeGrad = ctx.createRadialGradient(px, py, 0, px, py, 16 * scale);
-        plungeGrad.addColorStop(0, `rgba(255, 214, 146, ${(0.62 + plungePulse * 0.24).toFixed(3)})`);
-        plungeGrad.addColorStop(0.55, `rgba(196, 114, 42, ${(0.28 + plungePulse * 0.1).toFixed(3)})`);
-        plungeGrad.addColorStop(1, 'rgba(196, 114, 42, 0)');
-        ctx.fillStyle = plungeGrad;
-        ctx.beginPath();
-        ctx.ellipse(px, py, 16 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Multi-ring elliptical meniscus waves rippling outward across the coffee surface
-        for (let i = 0; i < rippleCount; i++) {
-          ripplePhases[i] = (ripplePhases[i] + dt * 0.52) % 1;
-          const u = ripplePhases[i];
-          const easeU = 1 - Math.pow(1 - u, 1.8);
-          const rx = (8 + easeU * (pl.maxRx - 8)) * scale;
-          const ry = (1.8 + easeU * (pl.maxRy - 1.8)) * scale;
-          const alpha = Math.pow(1 - u, 1.55) * 0.72;
-
-          // Warm amber crest
-          ctx.strokeStyle = `rgba(242, 182, 108, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = (1.9 - u * 0.8) * scale;
-          ctx.beginPath();
-          ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // Dark inner trough giving true 3D wave height
-          ctx.strokeStyle = `rgba(28, 10, 4, ${(alpha * 0.45).toFixed(3)})`;
-          ctx.lineWidth = 1.1 * scale;
-          ctx.beginPath();
-          ctx.ellipse(px, py, Math.max(2, rx - 2.2 * scale), Math.max(0.8, ry - 0.8 * scale), 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.restore();
       }
 
       rafId = requestAnimationFrame(frame);
     };
 
     rafId = requestAnimationFrame(frame);
-
     return () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
   }, [active, config, pourDelaySec, reducedMotion]);
 
-  if (reducedMotion) {
-    return null;
-  }
+  if (reducedMotion) return null;
 
   return (
     <canvas

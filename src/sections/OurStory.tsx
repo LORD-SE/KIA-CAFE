@@ -382,7 +382,7 @@ export function OurStory() {
       </svg>
 
       {/* Main editorial stage: faithful left-aligned stack on mobile matching mockup, asymmetric split on desktop */}
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[1680px] flex-1 flex-col justify-between pt-[clamp(4.55rem,10.2dvh,5.8rem)] lg:h-full lg:justify-center lg:py-24">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[1680px] flex-1 flex-col justify-between pt-[max(clamp(6.8rem,15.5dvh,9.5rem),calc(env(safe-area-inset-top)_+_5.5rem))] lg:h-full lg:justify-center lg:pt-[clamp(7.5rem,17dvh,10.5rem)] lg:pb-16">
         {/* Top / Left column — layered animated editorial storytelling */}
         <div className="relative z-30 flex w-full flex-1 flex-col items-start justify-center px-5 pb-[clamp(0.15rem,0.9dvh,0.75rem)] text-left sm:px-10 md:px-14 lg:w-[46%] lg:max-w-[650px] lg:flex-none lg:pb-0 lg:pr-4 lg:pl-14 xl:pl-24">
           {/* Expressive Inter Black headline with parallax depth & weighted masked reveal */}
