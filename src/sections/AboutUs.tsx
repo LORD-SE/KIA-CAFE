@@ -7,6 +7,11 @@ import aboutPourMobileBase from '@/assets/images/about-pour-mobile-v2.webp';
 import kettleMobile from '@/assets/images/kettle-mobile.webp';
 import waterMobile from '@/assets/images/water-mobile-clean.webp';
 import {
+  ABOUT_DESKTOP_STEAM_FLOW,
+  ABOUT_MOBILE_STEAM_FLOW,
+  SteamFlowCanvas,
+} from '@/components/SteamFlowCanvas';
+import {
   DESKTOP_POUR_CONFIG,
   MOBILE_POUR_CONFIG,
   PourFluidCanvas,
@@ -17,7 +22,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { EDITORIAL_EASE, gsap } from '@/lib/animations';
 import { SECTION_IDS } from '@/lib/constants';
 
-const POUR_DELAY_SEC = 0.88;
+const POUR_DELAY_SEC = 0.64;
 const KETTLE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const SUN_MOTES = [
@@ -204,13 +209,21 @@ export function AboutUs() {
               />
             )}
 
-            {/* Act 3: Synchronized 60fps fluid canvas + optical real water wipe */}
+            {/* Pure flow animation of the existing photographed steam (no added wisps) */}
+            <SteamFlowCanvas
+              config={ABOUT_DESKTOP_STEAM_FLOW}
+              baseImageSrc={aboutPourDesktopBase}
+              active={isActive}
+              reducedMotion={reducedMotion}
+            />
+
+            {/* Act 3: Real-time WebGL liquid refraction + meniscus/splash fluid engine */}
             <PourFluidCanvas
               config={DESKTOP_POUR_CONFIG}
               active={isActive}
               reducedMotion={reducedMotion}
               pourDelaySec={POUR_DELAY_SEC}
-              waterImageSrc={waterDesktop}
+              baseImageSrc={aboutPourDesktopBase}
             />
 
             {/* Act 2: Brushed-bronze gooseneck kettle glides in from upper-right & tilts to pour */}
@@ -230,12 +243,12 @@ export function AboutUs() {
                     : { x: '22%', y: '-11%', rotate: -17, opacity: 0 }
               }
               transition={{
-                duration: isActive ? 0.88 : 0.22,
-                delay: isActive ? 0.08 : 0,
+                duration: isActive ? 0.72 : 0.22,
+                delay: isActive ? 0.06 : 0,
                 ease: KETTLE_EASE,
                 opacity: {
-                  duration: isActive ? 0.34 : 0.16,
-                  delay: isActive ? 0.08 : 0,
+                  duration: isActive ? 0.32 : 0.16,
+                  delay: isActive ? 0.06 : 0,
                   ease: 'easeOut',
                 },
               }}
@@ -249,7 +262,7 @@ export function AboutUs() {
                 animate={
                   reducedMotion || !isActive
                     ? undefined
-                    : { y: [0, -1, 0], rotate: [0, -0.14, 0] }
+                    : { y: [0, -0.45, 0], rotate: [0, -0.05, 0] }
                 }
                 transition={{
                   duration: 5.6,
@@ -429,13 +442,21 @@ export function AboutUs() {
               />
             )}
 
-            {/* Act 3: Synchronized 60fps fluid canvas + optical real water wipe */}
+            {/* Pure flow animation of the existing photographed steam (no added wisps) */}
+            <SteamFlowCanvas
+              config={ABOUT_MOBILE_STEAM_FLOW}
+              baseImageSrc={aboutPourMobileBase}
+              active={isActive}
+              reducedMotion={reducedMotion}
+            />
+
+            {/* Act 3: Real-time WebGL liquid refraction + meniscus/splash fluid engine */}
             <PourFluidCanvas
               config={MOBILE_POUR_CONFIG}
               active={isActive}
               reducedMotion={reducedMotion}
               pourDelaySec={POUR_DELAY_SEC}
-              waterImageSrc={waterMobile}
+              baseImageSrc={aboutPourMobileBase}
             />
 
             {/* Act 2: Brushed-bronze gooseneck kettle glides in from upper-right & tilts to pour */}
@@ -455,12 +476,12 @@ export function AboutUs() {
                     : { x: '25%', y: '-12%', rotate: -18, opacity: 0 }
               }
               transition={{
-                duration: isActive ? 0.88 : 0.22,
-                delay: isActive ? 0.08 : 0,
+                duration: isActive ? 0.72 : 0.22,
+                delay: isActive ? 0.06 : 0,
                 ease: KETTLE_EASE,
                 opacity: {
-                  duration: isActive ? 0.34 : 0.16,
-                  delay: isActive ? 0.08 : 0,
+                  duration: isActive ? 0.32 : 0.16,
+                  delay: isActive ? 0.06 : 0,
                   ease: 'easeOut',
                 },
               }}
@@ -474,7 +495,7 @@ export function AboutUs() {
                 animate={
                   reducedMotion || !isActive
                     ? undefined
-                    : { y: [0, -1, 0], rotate: [0, -0.14, 0] }
+                    : { y: [0, -0.45, 0], rotate: [0, -0.05, 0] }
                 }
                 transition={{
                   duration: 5.6,

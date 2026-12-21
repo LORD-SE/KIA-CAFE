@@ -1,12 +1,17 @@
 import { useRef } from 'react';
 import { motion } from 'motion/react';
-import opportunityDesktopBg from '@/assets/images/opportunity-desktop-v2.webp';
-import opportunityMobileBg from '@/assets/images/opportunity-mobile-v3.webp';
+import opportunityDesktopBg from '@/assets/images/opportunity-desktop-nowater.webp';
+import opportunityMobileBg from '@/assets/images/opportunity-mobile-nowater.webp';
 import {
   DESKTOP_OVERHEAD_SHADER,
   MOBILE_OVERHEAD_SHADER,
   OverheadBrewShader,
 } from '@/components/OverheadBrewShader';
+import {
+  OPPORTUNITY_DESKTOP_STEAM_FLOW,
+  OPPORTUNITY_MOBILE_STEAM_FLOW,
+  SteamFlowCanvas,
+} from '@/components/SteamFlowCanvas';
 import { useSceneState } from '@/components/SceneScroller';
 import { useIsLandscape } from '@/hooks/useIsLandscape';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -88,7 +93,7 @@ export function Opportunity() {
           <img
             ref={desktopImgRef}
             src={opportunityDesktopBg}
-            alt="Overhead view of a stainless steel gooseneck kettle pouring hot water into a glass coffee dripper and carafe beside a terracotta jar and scattered roasted coffee beans"
+            alt="Overhead view of a stainless steel gooseneck kettle beside a glass coffee dripper and carafe, a terracotta jar, and scattered roasted coffee beans"
             decoding="async"
             className="block h-full w-full object-cover object-center select-none"
             draggable={false}
@@ -96,6 +101,12 @@ export function Opportunity() {
           <OverheadBrewShader
             config={DESKTOP_OVERHEAD_SHADER}
             imageRef={desktopImgRef}
+            active={isActive}
+            reducedMotion={reducedMotion}
+          />
+          <SteamFlowCanvas
+            config={OPPORTUNITY_DESKTOP_STEAM_FLOW}
+            baseImageSrc={opportunityDesktopBg}
             active={isActive}
             reducedMotion={reducedMotion}
           />
@@ -153,7 +164,7 @@ export function Opportunity() {
           <img
             ref={mobileImgRef}
             src={opportunityMobileBg}
-            alt="Overhead portrait view of a stainless steel gooseneck kettle pouring hot water into a glass coffee dripper beside a terracotta jar, small bowl and scattered coffee beans"
+            alt="Overhead portrait view of a stainless steel gooseneck kettle beside a glass coffee dripper, terracotta jar, small bowl, and scattered coffee beans"
             decoding="async"
             className="block h-full w-full object-cover object-bottom select-none"
             draggable={false}
@@ -161,6 +172,12 @@ export function Opportunity() {
           <OverheadBrewShader
             config={MOBILE_OVERHEAD_SHADER}
             imageRef={mobileImgRef}
+            active={isActive}
+            reducedMotion={reducedMotion}
+          />
+          <SteamFlowCanvas
+            config={OPPORTUNITY_MOBILE_STEAM_FLOW}
+            baseImageSrc={opportunityMobileBg}
             active={isActive}
             reducedMotion={reducedMotion}
           />
