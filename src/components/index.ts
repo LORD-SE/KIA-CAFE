@@ -16,5 +16,7 @@ export type {
   ScenePanelProps,
   SceneScrollerProviderProps,
 } from './SceneScroller';
+export { SandwichAssembly, SANDWICH_LAYERS } from './SandwichAssembly';
+export type { SandwichLayerConfig } from './SandwichAssembly';
 export { SectionWrapper } from './SectionWrapper';
 export type { SectionWrapperProps } from './SectionWrapper';

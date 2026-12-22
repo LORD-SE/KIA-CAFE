@@ -4,19 +4,24 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 import kiaLogo from '@/assets/logos/kia-logo.png';
 import { useScrolled } from '@/hooks/useScrolled';
 import { EDITORIAL_EASE } from '@/lib/animations';
-import { BRAND_META, NAV_ITEMS, SECTION_IDS } from '@/lib/constants';
+import { BRAND_META, NAV_ITEMS, SECTION_IDS, type SectionId } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 export interface NavbarProps {
   onNavigate?: (href: string) => void;
   /** Optional scene-mode override so the navbar shifts to Sand Beige once past Hero */
   scrolled?: boolean;
+  /** Currently active section ID so matching nav items highlight cleanly */
+  activeId?: SectionId;
 }
 
-export function Navbar({ onNavigate, scrolled }: NavbarProps) {
+export function Navbar({ onNavigate, scrolled, activeId }: NavbarProps) {
   const windowScrolled = useScrolled(48);
   const isScrolled = scrolled ?? windowScrolled;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const isItemActive = (item: (typeof NAV_ITEMS)[number]) =>
+    activeId !== undefined && item.sectionIds.includes(activeId);
 
   const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (onNavigate) {
@@ -64,41 +69,43 @@ export function Navbar({ onNavigate, scrolled }: NavbarProps) {
             />
           </a>
 
-          {/* Wide-screen navigation links + primary Contact pill */}
-          <div className="hidden items-center gap-8 md:flex lg:gap-12">
-            <ul className="flex items-center gap-8 lg:gap-12">
-              {NAV_ITEMS.filter((item) => !item.externalArrow).map((item) => (
+          {/* Wide-screen navigation links — dark espresso pill tracks the active section */}
+          <ul className="hidden items-center gap-2 md:flex lg:gap-4">
+            {NAV_ITEMS.map((item) => {
+              const active = isItemActive(item);
+              return (
                 <li key={item.href}>
                   <a
                     href={item.href}
                     onClick={(event) => handleLinkClick(event, item.href)}
-                    className="group relative inline-flex items-center whitespace-nowrap shrink-0 font-body text-[13px] font-medium uppercase tracking-[0.06em] text-espresso-brown transition-colors duration-200 hover:text-roasted-cocoa lg:text-[14px]"
+                    aria-current={active ? 'true' : undefined}
+                    className={cn(
+                      'group relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 font-body text-[13px] font-medium uppercase tracking-[0.06em] transition-colors duration-200 lg:px-7 lg:py-3 lg:text-[14px]',
+                      active
+                        ? 'text-cream-white'
+                        : 'text-espresso-brown hover:text-roasted-cocoa',
+                    )}
                   >
-                    <span>{item.label}</span>
-                    <span
-                      className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-espresso-brown transition-transform duration-300 ease-out group-hover:scale-x-100"
-                      aria-hidden="true"
-                    />
+                    {active && (
+                      <motion.span
+                        layoutId="navbar-active-pill"
+                        transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+                        className="absolute inset-0 rounded-full bg-espresso-brown"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                    {item.externalArrow && (
+                      <ArrowUpRight
+                        className="relative z-10 h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 lg:h-4 lg:w-4"
+                        aria-hidden="true"
+                      />
+                    )}
                   </a>
                 </li>
-              ))}
-            </ul>
-
-            {NAV_ITEMS.filter((item) => item.externalArrow).map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(event) => handleLinkClick(event, item.href)}
-                className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-espresso-brown px-6 py-2.5 font-body text-[13px] font-medium uppercase tracking-[0.06em] text-cream-white transition-colors duration-200 hover:bg-roasted-cocoa lg:px-8 lg:py-3.5 lg:text-[14px]"
-              >
-                <span>{item.label}</span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 lg:h-4 lg:w-4"
-                  aria-hidden="true"
-                />
-              </a>
-            ))}
-          </div>
+              );
+            })}
+          </ul>
 
           {/* Mobile 3-dash menu toggle */}
           <button
@@ -129,25 +136,29 @@ export function Navbar({ onNavigate, scrolled }: NavbarProps) {
               className="mt-3 overflow-hidden rounded-3xl border border-espresso-brown/12 bg-sand-beige p-4 shadow-[0_18px_40px_-16px_rgba(59,33,24,0.28)] md:hidden"
             >
               <ul className="flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      onClick={(event) => handleLinkClick(event, item.href)}
-                      className={cn(
-                        'flex items-center justify-between rounded-2xl px-4 py-3 font-body text-sm font-medium uppercase tracking-[0.06em] transition-colors',
-                        item.externalArrow
-                          ? 'mt-2 bg-espresso-brown text-cream-white hover:bg-roasted-cocoa'
-                          : 'text-espresso-brown hover:bg-warm-ivory/60',
-                      )}
-                    >
-                      <span>{item.label}</span>
-                      {item.externalArrow && (
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                      )}
-                    </a>
-                  </li>
-                ))}
+                {NAV_ITEMS.map((item) => {
+                  const active = isItemActive(item);
+                  return (
+                    <li key={item.href}>
+                      <a
+                        href={item.href}
+                        onClick={(event) => handleLinkClick(event, item.href)}
+                        aria-current={active ? 'true' : undefined}
+                        className={cn(
+                          'flex items-center justify-between rounded-2xl px-4 py-3 font-body text-sm font-medium uppercase tracking-[0.06em] transition-colors',
+                          active
+                            ? 'bg-espresso-brown text-cream-white'
+                            : 'text-espresso-brown hover:bg-warm-ivory/60',
+                        )}
+                      >
+                        <span>{item.label}</span>
+                        {item.externalArrow && (
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </motion.div>
           )}

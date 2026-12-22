@@ -1,14 +1,20 @@
-import { SectionWrapper } from '@/components/SectionWrapper';
+import { SandwichAssembly, useSceneState } from '@/components';
 import { SECTION_IDS } from '@/lib/constants';
 
 export function CafeExperience() {
+  const { isSceneMode, isActive } = useSceneState(SECTION_IDS.cafeExperience);
+
   return (
-    <SectionWrapper id={SECTION_IDS.cafeExperience} surface="sand" ariaLabel="Café Experience">
-      <p className="type-label text-roasted-cocoa">03 Section Scaffold</p>
-      <h2 className="type-display mt-3">Café Experience</h2>
-      <p className="type-body mt-4 max-w-xl text-espresso-brown/80">
-        Placeholder container awaiting hospitality photography and optional Three.js visual module.
-      </p>
-    </SectionWrapper>
+    <section
+      id={SECTION_IDS.cafeExperience}
+      aria-label="Café Experience"
+      className="relative isolate h-[100dvh] w-full overflow-hidden bg-sand-beige"
+    >
+      <SandwichAssembly
+        isInView={isSceneMode ? isActive : undefined}
+        startDelay={isSceneMode ? 0.42 : 0}
+        className="h-full w-full"
+      />
+    </section>
   );
 }

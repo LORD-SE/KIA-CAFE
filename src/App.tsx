@@ -34,11 +34,15 @@ const SITE_SCENES: readonly SceneDefinition[] = [
 ] as const;
 
 function SceneAppShell() {
-  const { activeIndex, isSceneMode, goToScene } = useSceneScroll();
+  const { activeIndex, activeId, isSceneMode, goToScene } = useSceneScroll();
 
   return (
     <div className="min-h-screen bg-warm-ivory text-espresso-brown">
-      <Navbar onNavigate={goToScene} scrolled={isSceneMode ? activeIndex > 0 : undefined} />
+      <Navbar
+        onNavigate={goToScene}
+        scrolled={isSceneMode ? activeIndex > 0 : undefined}
+        activeId={isSceneMode ? activeId : undefined}
+      />
       <SceneProgressIndicator />
 
       <main className="relative">
